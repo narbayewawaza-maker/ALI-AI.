@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d1b">
+<title>ALI AI</title>
+<style>
+:root{color-scheme:dark;--bg:#080d1b;--line:#22314c;--text:#edf4ff;--muted:#91a2bd;--blue:#55a7ff;--violet:#9273ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#1d3764 0,transparent 48%),var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100dvh}
+.app{max-width:760px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 4px;border-bottom:1px solid #ffffff12}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--violet));display:grid;place-items:center;font-weight:850;color:white;box-shadow:0 5px 25px #548fff55}
+h1{font-size:19px;margin:0;letter-spacing:.5px}.sub{font-size:11px;color:var(--muted);margin-top:2px}.status{font-size:11px;color:#8fe3bd;border:1px solid #2a7757;border-radius:30px;padding:6px 9px}
+main{flex:1;display:flex;flex-direction:column;padding:26px 0 14px}.welcome{text-align:center;margin:auto 0 24px}.orb{width:94px;height:94px;margin:0 auto 18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b8e6ff,#5d9dff 35%,#7654dc 68%,#18294d);box-shadow:0 0 35px #548fff66,inset 0 0 18px #ffffff66;position:relative}.orb:after{content:"";position:absolute;inset:12px;border:1px solid #ffffff70;border-radius:50%}
+.welcome h2{font-size:25px;margin:0 0 8px}.welcome p{color:var(--muted);font-size:14px;line-height:1.55;margin:0 auto;max-width:310px}
+.suggestions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 18px}.suggestion{background:#111d32;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left;color:var(--text);font-size:13px;min-height:62px}.suggestion span{display:block;color:var(--blue);font-size:17px;margin-bottom:5px}
+#chat{display:flex;flex-direction:column;gap:12px;padding-bottom:12px}.msg{max-width:88%;padding:12px 14px;border-radius:16px;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:linear-gradient(135deg,#2865b7,#5549a7);border-bottom-right-radius:5px}.bot{align-self:flex-start;background:#121f35;border:1px solid var(--line);border-bottom-left-radius:5px}
+.composer{position:sticky;bottom:0;padding:10px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 18%)}.inputbox{display:flex;gap:8px;align-items:flex-end;background:#111b2e;border:1px solid #2a3a58;border-radius:18px;padding:8px}
+textarea{flex:1;resize:none;max-height:130px;min-height:42px;background:transparent;border:0;outline:0;color:var(--text);font:14px system-ui;padding:11px 7px}.send{width:44px;height:44px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--violet));font-size:20px;font-weight:700;color:white}.send:disabled{opacity:.5}
+.bottom{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;padding:8px 4px 0}select{background:#17243b;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:6px;font-size:12px}.note{font-size:11px;color:#8294b0;text-align:center;margin-top:10px}
+@media(min-width:600px){.app{padding-left:24px;padding-right:24px}.welcome{margin-top:55px}.orb{width:110px;height:110px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><div class="logo">A</div><div><h1>ALI AI</h1><div class="sub">ТВОЙ ИНТЕЛЛЕКТУАЛЬНЫЙ ПОМОЩНИК</div></div></div><div class="status">● ALI AI</div></header>
+<main>
+<section class="welcome" id="welcome"><div class="orb"></div><h2>Привет! Я ALI AI</h2><p>Твой персональный ИИ-помощник. Задавай вопросы, изучай идеи и создавай проекты.</p></section>
+<div class="suggestions" id="suggestions">
+<button class="suggestion" data-prompt="Помоги придумать идею для игры"><span>✦</span>Придумать игру</button>
+<button class="suggestion" data-prompt="Объясни сложную тему простыми словами"><span>⌘</span>Объяснить тему</button>
+<button class="suggestion" data-prompt="Помоги написать программу"><span>⌁</span>Написать код</button>
+<button class="suggestion" data-prompt="Составь план изучения английского"><span>◈</span>Составить план</button>
+</div><div id="chat" aria-live="polite"></div>
+</main>
+<div class="composer"><div class="inputbox"><textarea id="prompt" rows="1" placeholder="Напиши сообщение ALI AI..." aria-label="Сообщение"></textarea><button class="send" id="send" aria-label="Отправить">➤</button></div><div class="bottom"><span>ALI AI · Версия 2.0</span><span>Русский / Türkmençe</span></div><div class="note">Не отправляй пароли и личные секреты.</div></div>
+</div>
+<script>
+const chat=document.getElementById('chat'),input=document.getElementById('prompt'),welcome=document.getElementById('welcome'),suggestions=document.getElementById('suggestions'),sendButton=document.getElementById('send');
+let history=[];
+function add(text,who){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;chat.appendChild(el);el.scrollIntoView({behavior:'smooth',block:'nearest'});}
+async function send(text){const value=(text||input.value).trim();if(!value||sendButton.disabled)return;welcome.style.display='none';suggestions.style.display='none';add(value,'user');input.value='';input.style.height='auto';history.push({role:'user',content:value});sendButton.disabled=true;
+ const wait=document.createElement('div');wait.className='msg bot';wait.textContent='ALI AI думает…';chat.appendChild(wait);
+ try{const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-16)})});const data=await res.json();wait.remove();if(!res.ok)throw new Error(data.error||'Ошибка сервера');const reply=data.reply||'Не удалось получить ответ.';add(reply,'bot');history.push({role:'assistant',content:reply});}
+ catch(err){wait.remove();add(err.message||'Не удалось подключиться к серверу.','bot');history.pop();}
+ finally{sendButton.disabled=false;input.focus();}
+}
+sendButton.addEventListener('click',()=>send());input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});document.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',()=>send(b.dataset.prompt)));input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,130)+'px';});
+</script>
+</body></html>
